@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spotify Clone</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      padding: 20px;
+      background: #1DB954;
+      margin: 0;
+    }
+    .player {
+      margin-top: 20px;
+    }
+    #masterPlay {
+      font-size: 40px;
+      cursor: pointer;
+      margin: 20px;
+    }
+    #myprogressbar {
+      width: 80%;
+    }
+    #gif {
+      width: 50px;
+      opacity: 0;
+      margin-top: 10px;
+    }
+    .songlist {
+      margin: 30px auto;
+      width: 60%;
+    }
+    .songitem {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #282828;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .songitem img {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+    }
+    .songname {
+      flex: 1;
+      margin-left: 15px;
+      text-align: left;
+    }
+    .songitemPlay {
+      font-size: 25px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Spotify - Where Music Finds You 🎵</h1>
+
+  <!-- Main Player -->
+  <div class="player">
+    <i id="masterPlay" class="fa fa-play-circle"></i>
+    <br>
+    <input type="range" id="myprogressbar" value="0" min="0" max="100">
+    <br>
+    <img id="gif" src="playing.gif" alt="Playing...">
+  </div>
+
+  <!-- Song List -->
+  <div class="songlist">
+    <div class="songitem">
+      <img src="covers/cover.jpg" alt="cover">
+      <span class="songname">Jutti Meri</span>
+      <i class="songitemPlay fa fa-play-circle"></i>
+    </div>
+    <div class="songitem">
+      <img src="covers/cover2.jpeg" alt="cover">
+      <span class="songname">Aavan Jaavan</span>
+      <i class="songitemPlay fa fa-play-circle"></i>
+    </div>
+    <div class="songitem">
+      <img src="covers/cover3.png" alt="cover">
+      <span class="songname">Love Me Like You Do</span>
+      <i class="songitemPlay fa fa-play-circle"></i>
+    </div>
+  </div>
+
+  <script>
+    console.log("Welcome to Spotify");
+
+    // Initialize
+    let songindex = 0;
+    let audioElement = new Audio("songs/Jutti Meri.mp3");
+    let masterPlay = document.getElementById("masterPlay");
+    let myprogressbar = document.getElementById("myprogressbar");
+    let gif = document.getElementById("gif");
+
+    let songs = [
+      {songname: "Jutti Meri", filepath: "songs/Jutti Meri.mp3", coverpath: "covers/cover.jpg"},
+      {songname: "Aavan Jaavan", filepath: "songs/Aavan Jaavan.mp3", coverpath: "covers/cover2.jpeg"},
+      {songname: "Love Me Like You Do", filepath: "songs/Love me like you do.mp3", coverpath: "covers/cover3.png"},
+    ];
+
+    let songitems = Array.from(document.getElementsByClassName("songitem"));
+    songitems.forEach((element, i) => {
+      let img = element.getElementsByTagName("img")[0];
+      let name = element.getElementsByClassName("songname")[0];
+
+      if (img) img.src = songs[i].coverpath;
+      if (name) name.innerText = songs[i].songname;
+    });
+
+    // Master Play
+    masterPlay.addEventListener("click", () => {
+      if (audioElement.paused || audioElement.currentTime <= 0) {
+        audioElement.play();
+        masterPlay.classList.remove("fa-play-circle");
+        masterPlay.classList.add("fa-pause-circle");
+        gif.style.opacity = 1;
+      } else {
+        audioElement.pause();
+        masterPlay.classList.remove("fa-pause-circle");
+        masterPlay.classList.add("fa-play-circle");
+        gif.style.opacity = 0;
+      }
+    });
+
+    // Update Progress Bar
+    audioElement.addEventListener("timeupdate", () => {
+      let progress = parseInt((audioElement.currentTime / audioElement.duration) * 100);
+      myprogressbar.value = progress;
+    });
+
+    // Seek functionality
+    myprogressbar.addEventListener("change", () => {
+      audioElement.currentTime = myprogressbar.value * audioElement.duration / 100;
+    });
+
+    // Play from list
+    Array.from(document.getElementsByClassName("songitemPlay")).forEach((element, i) => {
+      element.addEventListener("click", () => {
+        audioElement.src = songs[i].filepath;
+        songindex = i;
+        audioElement.currentTime = 0;
+        audioElement.play();
+        masterPlay.classList.remove("fa-play-circle");
+        masterPlay.classList.add("fa-pause-circle");
+        gif.style.opacity = 1;
+      });
+    });
+  </script>
+
+</body>
+</html>
